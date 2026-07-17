@@ -1,0 +1,8 @@
+private/
+*.private.json
+*.private.md
+exports/private/
+*.key
+*.pem
+.env
+.env.*

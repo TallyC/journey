@@ -70,6 +70,7 @@ Windows 沒有 Python 時，也可使用 VS Code 的 Live Server 擴充功能。
 - `PLAN.md`：產品定位、架構與發展路線
 - `TASKS.md`：完成項目與下一步
 - `JOURNEY_LIBRARY.md`：行履首頁與篇章擴增原則
+- `PRIVACY.md`：公開分享與私人資料保存原則
 
 ## 建議接手流程
 1. 解壓縮整個資料夾。

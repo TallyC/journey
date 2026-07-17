@@ -14,6 +14,7 @@
     chapterCategory: "全部",
     chapterSort: "time",
     chapterOrder: [],
+    privacyMode: "public",
     updatedAt: null
   };
   let state = loadState();
@@ -71,6 +72,32 @@
     }
     return chapters;
   }
+  function isPrivateMode() {
+    return state.privacyMode === "private";
+  }
+  function privacyBadge() {
+    return isPrivateMode()
+      ? `<span class="privacy-badge private">私人模式</span>`
+      : `<span class="privacy-badge public">公開模式</span>`;
+  }
+  function privacyNotice() {
+    return isPrivateMode()
+      ? `<div class="notice private-notice">私人模式：會顯示住宿、集合、費用等個人寶藏。只建議在自己的裝置使用。</div>`
+      : `<div class="notice">公開模式：已隱藏住宿、集合、費用、姓名、訂單等個人寶藏。分享網址時建議使用這個模式。</div>`;
+  }
+  function safeDetail(value, fallback="公開模式已隱藏。切換到私人模式後可查看與編輯。") {
+    return isPrivateMode() ? (value || "") : fallback;
+  }
+  function publicTreasure(item) {
+    const text = String(item || "");
+    return !/(住宿|入住|退房|地址|費用|旅客|TWD|訂單|集合|電話|房|床|文化街|西悠|背包倉庫)/i.test(text);
+  }
+  function visibleTreasures(ch) {
+    const items = ch.treasures || [];
+    if (isPrivateMode()) return items;
+    const safe = items.filter(publicTreasure);
+    return safe.length ? safe : ["此篇含住宿、集合或費用等私人寶藏，公開模式已隱藏。"];
+  }
 
   function renderLibrary() {
     const lib = C.library;
@@ -83,6 +110,11 @@
         <blockquote class="quote">${esc(lib.quote)}</blockquote>
       </div>
       <section class="library-tools card">
+        <div>
+          <span class="tag">分享狀態</span>
+          ${privacyBadge()}
+          <p class="subtle">公開分享時會隱藏個人寶藏；完整資料只在私人模式查看。</p>
+        </div>
         <div>
           <span class="tag">分類</span>
           <div class="segmented">${chapterCategories.map(cat=>`<button class="${(state.chapterCategory || "全部") === cat ? "active" : ""}" data-category-filter="${esc(cat)}">${esc(cat)}</button>`).join("")}</div>
@@ -178,7 +210,7 @@
       <section class="grid two">
         <article class="card"><span class="tag">旅程進度</span><h2><span id="progressText">0%</span> 已完成</h2><div class="progress"><span id="progressBar" style="width:0%"></span></div><p class="subtle">勾選完成的行程會保存在這個瀏覽器。</p></article>
         <article class="card"><span class="tag">今日速記</span><h2>先留一句，不急著寫完整</h2><textarea data-quick-note placeholder="例如：今天在入口前停了很久，城市聲音忽然變小。">${esc(state.quickNote || "")}</textarea></article>
-        <article class="card"><span class="tag">住宿寶藏</span><h2>${esc(C.meta.lodging)}</h2><p>${esc(C.meta.lodgingAddress)}</p><p class="subtle">${esc(C.meta.verifiedAt || "")}</p>${linkButtons([{label:"開啟地圖",url:"https://www.google.com/maps/search/?api=1&query=Ooootopia+Tai+Kok+Tsui"}])}</article>
+        <article class="card"><span class="tag">住宿寶藏</span>${privacyBadge()}<h2>${esc(isPrivateMode() ? C.meta.lodging : "公開模式已隱藏住宿名稱")}</h2><p>${esc(isPrivateMode() ? C.meta.lodgingAddress : "私人住宿地址不公開顯示。")}</p><p class="subtle">${esc(C.meta.verifiedAt || "")}</p>${isPrivateMode() ? linkButtons([{label:"開啟地圖",url:"https://www.google.com/maps/search/?api=1&query=Ooootopia+Tai+Kok+Tsui"}]) : ""}</article>
       </section>
       <section class="card" style="margin-top:16px"><span class="tag">航班</span>${C.flights.map(f=>`<div class="flight"><div><strong>${esc(f.label)} · ${esc(f.code)}</strong><div class="subtle">${esc(f.route)}</div></div><div>${esc(f.time)}</div></div>`).join("")}</section>`;
     updateHomeProgress();
@@ -206,10 +238,10 @@
           </section>
         </div>
         <div class="grid two chapter-detail">
-          <label>交通設定<textarea data-chapter-detail="${esc(id)}" data-detail-field="transport" placeholder="路線、班次、票價、地圖連結。">${esc(details.transport || ch.transport || "")}</textarea></label>
-          <label>住宿／集合設定<textarea data-chapter-detail="${esc(id)}" data-detail-field="lodging" placeholder="住宿、集合地點、報到時間、聯絡資訊。">${esc(details.lodging || ch.lodging || "")}</textarea></label>
+          <label>交通設定<textarea ${isPrivateMode() ? "" : "disabled"} data-chapter-detail="${esc(id)}" data-detail-field="transport" placeholder="路線、班次、票價、地圖連結。">${esc(safeDetail(details.transport || ch.transport, "公開模式已隱藏交通細節。私人模式可查看與編輯。"))}</textarea></label>
+          <label>住宿／集合設定<textarea ${isPrivateMode() ? "" : "disabled"} data-chapter-detail="${esc(id)}" data-detail-field="lodging" placeholder="住宿、集合地點、報到時間、聯絡資訊。">${esc(safeDetail(details.lodging || ch.lodging))}</textarea></label>
         </div>
-        ${(ch.treasures || []).length ? `<section class="treasure-list"><span class="tag">寶藏資料</span><ul>${ch.treasures.map(item=>`<li>${esc(item)}</li>`).join("")}</ul></section>` : ""}
+        ${(ch.treasures || []).length ? `<section class="treasure-list"><span class="tag">寶藏資料</span>${privacyBadge()}<ul>${visibleTreasures(ch).map(item=>`<li>${esc(item)}</li>`).join("")}</ul></section>` : ""}
         <label class="note-label" for="chapter-note">篇章速記</label>
         <textarea id="chapter-note" data-chapter-note="${esc(id)}" placeholder="先記下日期、地點、同行者、想觀察的事。">${esc(note)}</textarea>
         <section class="article-preview"><span class="tag">篇章預覽</span><h2>${esc(ch.title)}</h2><p>${esc(note || ch.intention || "開始書寫後，這裡會像文章草稿一樣呈現。")}</p></section>
@@ -261,6 +293,7 @@
     const updated = state.updatedAt ? new Date(state.updatedAt).toLocaleString("zh-TW") : "尚未儲存";
     $("#settings").innerHTML = viewHeader("settings","接手與備份","你可以把整個資料夾帶回家，直接修改內容；旅行紀錄也能匯出後在另一台電腦匯入。") + `
       <div class="grid two">
+        <article class="card"><span class="tag">隱私模式</span><h2>分享前先切公開模式</h2>${privacyNotice()}<div class="segmented privacy-controls"><button class="${!isPrivateMode() ? "active" : ""}" data-privacy-mode="public">公開模式</button><button class="${isPrivateMode() ? "active" : ""}" data-privacy-mode="private">私人模式</button></div><p class="subtle">提醒：真正的訂單號、身分證件、完整電話、住宿截圖，不要寫進 GitHub repo。請放在不會上傳的 private/ 資料夾。</p></article>
         <article class="card"><span class="tag">新增篇章</span><h2>讓首頁多一篇</h2>${chapterForm()}</article>
         <article class="card"><span class="tag">資料備份</span><h2>旅行紀錄</h2><p class="subtle">最後更新：${esc(updated)}</p><div class="actions"><button class="primary" id="exportJson">匯出 JSON</button><button id="importJson">匯入 JSON</button><button id="exportMarkdown">匯出 Markdown</button></div></article>
         <article class="card"><span class="tag">回家修改</span><h2>最常修改的檔案</h2><p><code>content.js</code>：行程、交通、道場、餐食、人文與提問。<br><code>styles.css</code>：黑白棕色與版面。<br><code>README.md</code>：完整操作步驟。</p></article>
@@ -309,6 +342,7 @@
       const category=e.target.closest("[data-category-filter]"); if(category){state.chapterCategory=category.dataset.categoryFilter;saveState("分類已切換");renderLibrary();}
       const sort=e.target.closest("[data-sort-mode]"); if(sort){state.chapterSort=sort.dataset.sortMode;ensureChapterOrder();saveState("排序已切換");renderLibrary();}
       const move=e.target.closest("[data-move-chapter]"); if(move){moveChapter(move.dataset.moveChapter, Number(move.dataset.moveDir));}
+      const privacy=e.target.closest("[data-privacy-mode]"); if(privacy){state.privacyMode=privacy.dataset.privacyMode;saveState(state.privacyMode==="private"?"已切換私人模式":"已切換公開模式");renderAll();showView("settings", false);}
       const check=e.target.closest("[data-complete]"); if(check){const k=check.dataset.complete;state.completed[k]=!state.completed[k];saveState();renderItinerary();}
       if(e.target.id==="menuButton"){const nav=$("#siteNav"),open=nav.classList.toggle("open");e.target.setAttribute("aria-expanded",String(open));}
       if(["exportJson"].includes(e.target.id)) exportJSON();

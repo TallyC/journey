@@ -68,6 +68,11 @@ h1 { font-size: clamp(2.6rem, 9vw, 6.4rem); letter-spacing: .12em; margin: .2em 
 .segmented { display: flex; flex-wrap: wrap; gap: 8px; }
 .segmented button { border: 1px solid var(--line); border-radius: 999px; background: transparent; padding: .45rem .8rem; cursor: pointer; }
 .segmented button.active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.privacy-badge { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; padding: .25rem .6rem; font-size: .72rem; letter-spacing: .08em; }
+.privacy-badge.public { color: #4f6b4b; border-color: rgba(79,107,75,.45); background: rgba(231,239,226,.55); }
+.privacy-badge.private { color: #7b4a40; border-color: rgba(123,74,64,.45); background: rgba(246,229,219,.55); }
+.private-notice { border-left-color: #8b4b42; }
+textarea:disabled { color: var(--muted); opacity: .75; }
 .card {
   background: rgba(255,253,248,.54); border: 1px solid var(--line); border-radius: var(--radius);
   padding: clamp(18px, 4vw, 28px); box-shadow: var(--shadow);
