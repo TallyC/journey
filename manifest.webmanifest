@@ -1,0 +1,10 @@
+{
+  "name": "行履｜香港法鼓山",
+  "short_name": "行履",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f0e8",
+  "theme_color": "#f4f0e8",
+  "lang": "zh-Hant",
+  "description": "香港法鼓山深度探索旅行助手"
+}

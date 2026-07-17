@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f4f0e8" />
+  <meta name="description" content="《行履》：文化旅行、寺院參訪、人文探索與旅後札記的數位行腳冊。" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>行履｜Journey Library</title>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至主要內容</a>
+  <header class="topbar">
+    <button class="wordmark" data-view="library" aria-label="回到首頁">
+      <span>行履</span><small>WALKING THE PATH</small>
+    </button>
+    <button id="menuButton" class="menu-button" aria-expanded="false" aria-controls="siteNav">目錄</button>
+  </header>
+
+  <nav id="siteNav" class="site-nav" aria-label="主要功能">
+    <button data-view="library" class="active">首頁</button>
+    <button data-view="records">札記</button>
+    <button data-view="settings">設定</button>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <section id="library" class="view active" aria-labelledby="library-title"></section>
+    <section id="newChapter" class="view" aria-labelledby="newChapter-title"></section>
+    <section id="records" class="view" aria-labelledby="records-title"></section>
+    <section id="home" class="view" aria-labelledby="home-title"></section>
+    <section id="chapter" class="view" aria-labelledby="chapter-title"></section>
+    <section id="itinerary" class="view" aria-labelledby="itinerary-title"></section>
+    <section id="transport" class="view" aria-labelledby="transport-title"></section>
+    <section id="venues" class="view" aria-labelledby="venues-title"></section>
+    <section id="food" class="view" aria-labelledby="food-title"></section>
+    <section id="culture" class="view" aria-labelledby="culture-title"></section>
+    <section id="journal" class="view" aria-labelledby="journal-title"></section>
+    <section id="settings" class="view" aria-labelledby="settings-title"></section>
+  </main>
+
+  <footer>
+    <p>行履 Journey · 2026</p>
+    <p>時刻、票價與開放資訊請於出發前再次查閱官方網站。</p>
+  </footer>
+
+  <input id="importInput" type="file" accept="application/json" hidden />
+  <input id="photoInput" type="file" accept="image/*" hidden />
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="content.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
