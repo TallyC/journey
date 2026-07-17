@@ -35,6 +35,14 @@ a { color: inherit; text-underline-offset: .2em; }
 }
 .wordmark { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; }
 .wordmark span { display: block; font-size: 1.2rem; letter-spacing: .26em; }
+.wordmark em {
+  font-family: "Segoe Script", "Brush Script MT", "Snell Roundhand", cursive;
+  font-style: normal;
+  font-size: 1.08rem;
+  letter-spacing: .04em;
+  color: var(--brown);
+  margin-right: .45rem;
+}
 .wordmark small { display: block; margin-top: -3px; color: var(--muted); font: 500 .56rem/1.2 Arial, sans-serif; letter-spacing: .22em; }
 .menu-button { border: 1px solid var(--line); border-radius: 999px; background: transparent; padding: .45rem .85rem; cursor: pointer; }
 .site-nav {
