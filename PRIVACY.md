@@ -27,3 +27,11 @@ GitHub Pages 是公開網站。任何寫進 repository 的資料，都可能被�
 2. 私人資訊只存在自己的瀏覽器 localStorage 或 JSON 備份。
 3. 真正私密檔案放在 `private/`，不要推上 GitHub。
 4. 分享網址前，先切回公開模式並重新整理檢查。
+
+## 分享給他人
+
+如果只想分享香港行程，使用香港分享版：
+
+`https://tallyc.github.io/journey/?share=hk#home`
+
+分享版只顯示香港篇的行程、交通、道場、蔬食、人文與札記。對方在自己手機上做的勾選與札記，只存在對方自己的瀏覽器 localStorage，不會傳回網站主人，也不會寫進 GitHub。

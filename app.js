@@ -1,6 +1,7 @@
 (() => {
   const C = window.JOURNEY_CONTENT;
-  const STORAGE_KEY = "xinglu-hk-2026-v1";
+  const SHARE_MODE = new URLSearchParams(location.search).get("share") === "hk";
+  const STORAGE_KEY = SHARE_MODE ? "xinglu-hk-2026-share-v1" : "xinglu-hk-2026-v1";
   const defaultState = {
     completed: {},
     observations: {},
@@ -24,10 +25,15 @@
   const esc = (v="") => String(v).replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 
   function loadState() {
-    try { return { ...defaultState, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") }; }
+    try {
+      const loaded = { ...defaultState, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") };
+      if (SHARE_MODE) loaded.privacyMode = "public";
+      return loaded;
+    }
     catch { return structuredClone(defaultState); }
   }
   function saveState(message="已儲存") {
+    if (SHARE_MODE) state.privacyMode = "public";
     state.updatedAt = new Date().toISOString();
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     toast(message);
@@ -192,11 +198,12 @@
   function renderHome() {
     $("#home").innerHTML = `
       <div class="hero">
-        <button class="back-link" data-view="library">回到首頁</button>
+        ${SHARE_MODE ? "" : `<button class="back-link" data-view="library">回到首頁</button>`}
         <p class="kicker">${esc(C.meta.edition)} · ${esc(C.meta.dates)}</p>
         <h1 id="home-title">${esc(C.meta.title)}</h1>
         <h2>${esc(C.meta.subtitle)}</h2>
         <p class="lead">香港篇已整理好行程、交通、道場、蔬食、人文與札記。這些不是全站目錄，而是本篇的寶藏資料。</p>
+        ${SHARE_MODE ? `<div class="notice">這是香港分享版。你寫下的勾選與札記只會存在自己的手機或瀏覽器，不會傳給網站主人。</div>` : ""}
         <blockquote class="quote">${esc(C.meta.quote)}</blockquote>
         <div class="chapter-menu">
           <button data-go="itinerary"><span>行程</span><small>三日時間軸與完成狀態</small></button>
@@ -291,15 +298,33 @@
 
   function renderSettings() {
     const updated = state.updatedAt ? new Date(state.updatedAt).toLocaleString("zh-TW") : "尚未儲存";
+    const shareUrl = `${location.origin}${location.pathname}?share=hk#home`;
     $("#settings").innerHTML = viewHeader("settings","接手與備份","你可以把整個資料夾帶回家，直接修改內容；旅行紀錄也能匯出後在另一台電腦匯入。") + `
       <div class="grid two">
         <article class="card"><span class="tag">隱私模式</span><h2>分享前先切公開模式</h2>${privacyNotice()}<div class="segmented privacy-controls"><button class="${!isPrivateMode() ? "active" : ""}" data-privacy-mode="public">公開模式</button><button class="${isPrivateMode() ? "active" : ""}" data-privacy-mode="private">私人模式</button></div><p class="subtle">提醒：真正的訂單號、身分證件、完整電話、住宿截圖，不要寫進 GitHub repo。請放在不會上傳的 private/ 資料夾。</p></article>
+        <article class="card"><span class="tag">分享網址</span><h2>香港分享版</h2><p class="subtle">只顯示香港篇。對方填寫的勾選與札記只存在對方手機，不會傳回你這裡。</p><input id="shareUrl" readonly value="${esc(shareUrl)}"><div class="actions"><button class="primary" id="copyShareUrl">複製分享網址</button><a href="${esc(shareUrl)}" target="_blank" rel="noopener">開啟分享版</a></div></article>
         <article class="card"><span class="tag">新增篇章</span><h2>讓首頁多一篇</h2>${chapterForm()}</article>
         <article class="card"><span class="tag">資料備份</span><h2>旅行紀錄</h2><p class="subtle">最後更新：${esc(updated)}</p><div class="actions"><button class="primary" id="exportJson">匯出 JSON</button><button id="importJson">匯入 JSON</button><button id="exportMarkdown">匯出 Markdown</button></div></article>
         <article class="card"><span class="tag">回家修改</span><h2>最常修改的檔案</h2><p><code>content.js</code>：行程、交通、道場、餐食、人文與提問。<br><code>styles.css</code>：黑白棕色與版面。<br><code>README.md</code>：完整操作步驟。</p></article>
         <article class="card"><span class="tag">跨裝置</span><h2>目前的同步方式</h2><p>先在手機匯出 JSON，再於筆電「匯入 JSON」。第二階段部署後可接 Supabase，達成自動同步。</p><div class="notice">瀏覽器 localStorage 只存在目前裝置與瀏覽器，請定期匯出備份。</div></article>
         <article class="card"><span class="tag">重設</span><h2>清除本機紀錄</h2><p class="subtle">不會刪除網站內容，只清除勾選與文字紀錄。</p><div class="actions"><button class="danger" id="clearData">清除紀錄</button></div></article>
       </div>`;
+  }
+
+  function setupShareMode() {
+    if (!SHARE_MODE) return;
+    document.title = "行履｜香港分享版";
+    const nav = $("#siteNav");
+    nav.innerHTML = `
+      <button data-view="home" class="active">香港篇</button>
+      <button data-view="itinerary">行程</button>
+      <button data-view="transport">交通</button>
+      <button data-view="venues">道場</button>
+      <button data-view="food">蔬食</button>
+      <button data-view="culture">人文</button>
+      <button data-view="journal">札記</button>
+    `;
+    $(".wordmark")?.setAttribute("data-view", "home");
   }
 
   function updateHomeProgress() {
@@ -348,6 +373,7 @@
       if(["exportJson"].includes(e.target.id)) exportJSON();
       if(["exportMd","exportMarkdown"].includes(e.target.id)) exportMD();
       if(e.target.id==="importJson"){ $("#importInput").click(); }
+      if(e.target.id==="copyShareUrl"){copyShareUrl();}
       if(e.target.id==="addPhoto"){ $("#photoInput").click(); }
       if(e.target.id==="saveJournal") saveState("札記已儲存");
       if(e.target.id==="saveChapterNote") saveState("篇章筆記已儲存");
@@ -450,6 +476,12 @@
     const ch=$("#recordChapter"); if(ch) ch.value="";
     updateRecordPreview();
   }
+  async function copyShareUrl() {
+    const value = $("#shareUrl")?.value;
+    if (!value) return;
+    try { await navigator.clipboard.writeText(value); toast("分享網址已複製"); }
+    catch { $("#shareUrl").select(); document.execCommand("copy"); toast("分享網址已複製"); }
+  }
   function resizeImage(file) {
     return new Promise((resolve,reject)=>{
       const img=new Image(), reader=new FileReader();
@@ -467,11 +499,17 @@
   let saveTimer; function debouncedSave(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveState("自動儲存"),700);}
   function renderAll(){renderLibrary();renderNewChapter();renderRecords();renderHome();renderItinerary();renderTransport();renderVenues();renderFood();renderCulture();renderJournal();renderSettings();}
   renderAll(); bind();
+  setupShareMode();
   const initial=location.hash.slice(1);
-  if($("#"+CSS.escape(initial))) showView(initial, false);
-  else history.replaceState({view:"library"},"","#library");
+  if($("#"+CSS.escape(initial)) && !(SHARE_MODE && ["library","newChapter","records","settings","chapter"].includes(initial))) showView(initial, false);
+  else {
+    const start = SHARE_MODE ? "home" : "library";
+    history.replaceState({view:start},"",`${location.pathname}${location.search}#${start}`);
+    showView(start, false);
+  }
   window.addEventListener("popstate", ()=>{
     const id = location.hash.slice(1) || "library";
+    if(SHARE_MODE && ["library","newChapter","records","settings","chapter"].includes(id)) { showView("home", false); return; }
     if($("#"+CSS.escape(id))) showView(id, false);
   });
   if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(()=>{});
